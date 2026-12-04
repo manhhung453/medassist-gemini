@@ -42,7 +42,7 @@ const STORAGE_ACCESS_KEY = 'medassist_access_code_v1';
 export default function App() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
 
-  // Cấu hình API
+  // Thiết lập kết nối
   const [hasServerApiKey, setHasServerApiKey] = useState(false);
   const [apiKey, setApiKey] = useState('');
   const [selectedModel, setSelectedModel] = useState('gemini-3.8-flash');
@@ -364,11 +364,11 @@ export default function App() {
       <div className="flex min-h-screen items-center justify-center bg-[#f3f6fa] p-4">
         <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-lg">
           <div className="mb-4 flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-600 text-white">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-700 text-white">
               <LockKeyhole className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-base font-bold text-slate-900">MedAssist Gemini</h1>
+              <h1 className="text-base font-bold text-slate-900">MedAssist Lâm Sàng</h1>
               <p className="text-xs text-slate-500">
                 Nhập mã truy cập bác sĩ để sử dụng hệ thống
               </p>
@@ -386,7 +386,7 @@ export default function App() {
                 onChange={(e) => setAccessInput(e.target.value)}
                 placeholder="Nhập mã truy cập..."
                 autoFocus
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-sky-600 focus:ring-2 focus:ring-sky-600/20 focus:outline-none"
               />
             </div>
 
@@ -399,7 +399,7 @@ export default function App() {
             <button
               type="submit"
               disabled={!accessInput.trim() || checkingAccess}
-              className="w-full rounded-xl bg-sky-600 py-2.5 text-sm font-semibold text-white hover:bg-sky-700 disabled:opacity-60"
+              className="w-full rounded-xl bg-sky-700 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 disabled:opacity-60"
             >
               {checkingAccess ? 'Đang xác thực...' : 'Mở khóa hệ thống'}
             </button>
@@ -410,25 +410,24 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f3f6fa] pb-14">
+    <div className="min-h-screen bg-[#f3f6fa] pb-12">
       <Header
         hasApiKey={hasEffectiveApiKey}
         demoMode={demoMode}
-        selectedModel={selectedModel}
         historyCount={history.length}
         onOpenSettings={() => setSettingsOpen(true)}
         onOpenHistory={() => setHistoryOpen(true)}
         onResetCase={handleResetCase}
       />
 
-      <main className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
+      <main className="mx-auto max-w-6xl px-3 pt-4 sm:px-6 sm:pt-6">
         {(!hasEffectiveApiKey || demoMode) && (
-          <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50/90 px-4 py-2.5 text-xs text-amber-900">
+          <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-amber-200 bg-amber-50/90 px-3.5 py-2.5 text-xs text-amber-950 sm:mb-5">
             <div className="flex items-center gap-2">
               <Info className="h-4 w-4 shrink-0 text-amber-600" />
               <span>
-                Đang chạy ở <strong>Chế độ Demo mô phỏng</strong> (chưa bật Gemini API Key). Hệ thống
-                vẫn hoạt động đầy đủ 3 bước với dữ liệu lâm sàng mẫu.
+                Đang sử dụng <strong>Dữ liệu mẫu ngoại tuyến</strong>. Thiết lập khóa kết nối để
+                bật phân tích trực tuyến theo từng ca bệnh.
               </span>
             </div>
             <button
@@ -436,7 +435,7 @@ export default function App() {
               onClick={() => setSettingsOpen(true)}
               className="rounded-lg bg-amber-600 px-3 py-1 font-semibold text-white hover:bg-amber-700"
             >
-              Nhập Gemini API Key
+              Thiết lập
             </button>
           </div>
         )}
@@ -449,7 +448,7 @@ export default function App() {
         />
 
         {errorMsg && (
-          <div className="no-print mb-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
+          <div className="no-print mb-4 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900 sm:mb-5">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
             <div className="flex-1">
               <p className="font-semibold">Không thể xử lý yêu cầu</p>
@@ -478,6 +477,7 @@ export default function App() {
 
         {step === 2 && suggestions && (
           <Step2Examine
+            patient={patient}
             chiefComplaint={chiefComplaint}
             suggestions={suggestions}
             selectedSymptoms={selectedSymptoms}

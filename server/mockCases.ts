@@ -24,11 +24,11 @@ export function buildDemoSymptomSuggestions(
       modelUsed: 'demo-clinical-engine',
       chiefComplaintSummary: `Bệnh nhân (${patient.age || 'chưa rõ tuổi'}, ${patient.gender}) vào viện với triệu chứng chính: "${chiefComplaint}". Cần ưu tiên loại trừ các nguyên nhân tim mạch và hô hấp cấp tính đe dọa tính mạng.`,
       initialOrientation: [
-        'Hội chứng vành cấp (NMCT / Đau thắt ngực không ổn định)',
-        'Thuyên tắc phổi (PE)',
-        'Bóc tách động mạch chủ ngực',
-        'Tràn khí màng phổi / Viêm màng phổi',
-        'Trào ngược dạ dày thực quản (GERD) / Đau thành ngực',
+        { name: 'Hội chứng vành cấp (NMCT / Đau thắt ngực KÔĐ)', icd10: 'I24.9' },
+        { name: 'Thuyên tắc động mạch phổi cấp', icd10: 'I26.9' },
+        { name: 'Bóc tách động mạch chủ ngực', icd10: 'I71.0' },
+        { name: 'Tràn khí màng phổi / Viêm màng phổi', icd10: 'J93.9' },
+        { name: 'Trào ngược dạ dày - thực quản (GERD)', icd10: 'K21.9' },
       ],
       redFlags: [
         {
@@ -153,10 +153,10 @@ export function buildDemoSymptomSuggestions(
       modelUsed: 'demo-clinical-engine',
       chiefComplaintSummary: `Bệnh nhân (${patient.age || 'chưa rõ tuổi'}, ${patient.gender}) có triệu chứng chính liên quan đường hô hấp: "${chiefComplaint}". Cần phân biệt nhiễm khuẩn hô hấp dưới, đợt cấp bệnh phổi mạn và suy hô hấp cấp.`,
       initialOrientation: [
-        'Viêm phổi mắc phải cộng đồng (CAP)',
-        'Viêm phế quản cấp',
-        'Đợt cấp COPD / Hen phế quản',
-        'Lao phổi (nếu ho kéo dài > 2 tuần)',
+        { name: 'Viêm phổi mắc phải cộng đồng (CAP)', icd10: 'J18.9' },
+        { name: 'Viêm phế quản cấp', icd10: 'J20.9' },
+        { name: 'Đợt cấp bệnh phổi tắc nghẽn mạn tính (COPD)', icd10: 'J44.1' },
+        { name: 'Lao phổi (nếu ho kéo dài > 2 tuần)', icd10: 'A15.0' },
       ],
       redFlags: [
         {
@@ -263,10 +263,10 @@ export function buildDemoSymptomSuggestions(
     modelUsed: 'demo-clinical-engine',
     chiefComplaintSummary: `Bệnh nhân (${patient.age || 'chưa rõ tuổi'}, ${patient.gender}) vào viện vì "${chiefComplaint}". Ở bối cảnh dịch tễ Việt Nam, cần sàng lọc kỹ Sốt xuất huyết Dengue, nhiễm khuẩn huyết, cúm và các ổ nhiễm trùng khu trú.`,
     initialOrientation: [
-      'Sốt xuất huyết Dengue',
-      'Nhiễm siêu vi / Cúm mùa',
-      'Nhiễm khuẩn đường hô hấp / tiết niệu',
-      'Sốt rét hoặc Rickettsia (nếu có yếu tố dịch tễ)',
+      { name: 'Sốt xuất huyết Dengue', icd10: 'A97' },
+      { name: 'Nhiễm siêu vi / Cúm mùa', icd10: 'J11.1' },
+      { name: 'Nhiễm khuẩn đường tiết niệu', icd10: 'N39.0' },
+      { name: 'Nhiễm khuẩn huyết', icd10: 'A41.9' },
     ],
     redFlags: [
       {
@@ -390,11 +390,21 @@ export function buildDemoDiagnosisReport(
       triageReason: 'Đau ngực cấp có yếu tố nguy cơ tim mạch cần xử trí theo quy trình cấp cứu mạch vành trong 10 phút đầu.',
       primaryDiagnosis: {
         name: 'Theo dõi Hội chứng động mạch vành cấp (ACS)',
-        icd10: 'I24.9 / I21.9',
+        icd10: 'I24.9',
+        icd10Description: 'Bệnh tim thiếu máu cục bộ cấp tính, không đặc hiệu (theo dõi NMCT cấp I21.9)',
         confidence: 'Cao',
         severityOrStage: 'Cần phân tầng ST chênh lên (STEMI) hay không ST chênh lên (NSTEMI/Đau thắt ngực KÔĐ) qua ECG ngay',
         reasoning: 'Tính chất đau ngực sau xương ức kèm triệu chứng thực vật hoặc hướng lan gợi ý thiếu máu cơ tim cấp.',
       },
+      secondaryDiagnoses: input.patient.medicalHistory
+        ? [
+            {
+              name: input.patient.medicalHistory,
+              icd10: 'Z87 / Bệnh nền',
+              note: 'Cần phối hợp kiểm soát ổn định song song với xử trí mạch vành cấp.',
+            },
+          ]
+        : [],
       differentialDiagnoses: [
         {
           name: 'Thuyên tắc động mạch phổi cấp',
@@ -493,7 +503,7 @@ export function buildDemoDiagnosisReport(
         'Kiểm soát các yếu tố nguy cơ lâu dài: bỏ thuốc lá, kiểm soát huyết áp, đường huyết, mỡ máu.',
       ],
       medicalDisclaimer:
-        'Lưu ý: Đây là kết quả gợi ý hỗ trợ quyết định lâm sàng (chế độ Demo). Bác sĩ cần đọc trực tiếp ECG, kết quả Troponin và đối chiếu hướng dẫn chính thức của Bộ Y tế trước khi ra y lệnh.',
+        'Tài liệu tham khảo hỗ trợ quyết định lâm sàng (dữ liệu mẫu). Bác sĩ cần đọc trực tiếp ECG, kết quả Troponin và đối chiếu hướng dẫn chính thức của Bộ Y tế trước khi ra y lệnh.',
     };
   }
 
@@ -507,10 +517,20 @@ export function buildDemoDiagnosisReport(
       primaryDiagnosis: {
         name: 'Viêm phổi mắc phải cộng đồng (CAP)',
         icd10: 'J18.9',
+        icd10Description: 'Viêm phổi, không đặc hiệu (viêm phổi mắc phải cộng đồng)',
         confidence: 'Cao',
         severityOrStage: 'Đánh giá phân tầng theo thang điểm CURB-65 / PSI',
         reasoning: 'Triệu chứng nhiễm trùng hô hấp dưới cấp tính kết hợp dấu hiệu thực thể tại phổi.',
       },
+      secondaryDiagnoses: input.patient.medicalHistory
+        ? [
+            {
+              name: input.patient.medicalHistory,
+              icd10: 'Bệnh nền',
+              note: 'Cân nhắc yếu tố nguy cơ vi khuẩn kháng thuốc khi chọn kháng sinh.',
+            },
+          ]
+        : [],
       differentialDiagnoses: [
         {
           name: 'Viêm phế quản cấp',
@@ -596,7 +616,7 @@ export function buildDemoDiagnosisReport(
         'Tái khám ngay nếu khó thở tăng, môi tím, sốt cao trở lại hoặc lơ mơ.',
       ],
       medicalDisclaimer:
-        'Lưu ý: Kết quả gợi ý (chế độ Demo). Bác sĩ cần kiểm tra tiền sử dị ứng kháng sinh, chức năng gan thận và phác đồ kháng sinh địa phương của bệnh viện.',
+        'Tài liệu tham khảo hỗ trợ quyết định lâm sàng (dữ liệu mẫu). Bác sĩ cần kiểm tra tiền sử dị ứng kháng sinh, chức năng gan thận và phác đồ kháng sinh địa phương của bệnh viện.',
     };
   }
 
@@ -609,12 +629,22 @@ export function buildDemoDiagnosisReport(
     triageLevel: 'THEO DÕI SÁT / NHẬP VIỆN',
     triageReason: 'Giai đoạn ngày 3–7 của Sốt xuất huyết Dengue dễ chuyển sang giai đoạn nguy hiểm (thoát huyết tương, giảm tiểu cầu). Cần làm công thức máu đánh giá Hct và tiểu cầu.',
     primaryDiagnosis: {
-      name: 'Theo dõi Sốt xuất huyết Dengue (phân độ theo dấu hiệu cảnh báo)',
-      icd10: 'A97.0 / A97.1',
+      name: 'Theo dõi Sốt xuất huyết Dengue',
+      icd10: 'A97.0',
+      icd10Description: 'Sốt xuất huyết Dengue không có dấu hiệu cảnh báo (theo dõi chuyển độ A97.1)',
       confidence: 'Cao',
       severityOrStage: 'Cần xác định có Dấu hiệu cảnh báo hay không dựa trên khám bụng, nôn ói và Hematocrit/Tiểu cầu',
       reasoning: 'Sốt cao cấp tính kèm đau đầu/hốc mắt/đau cơ trong vùng dịch tễ lưu hành phù hợp bệnh cảnh Dengue.',
     },
+    secondaryDiagnoses: input.patient.medicalHistory
+      ? [
+          {
+            name: input.patient.medicalHistory,
+            icd10: 'Bệnh nền',
+            note: 'Nhóm bệnh nhân cần theo dõi sát hơn và cân nhắc chỉ định nhập viện sớm.',
+          },
+        ]
+      : [],
     differentialDiagnoses: [
       {
         name: 'Nhiễm siêu vi hô hấp / Cúm mùa',
@@ -704,6 +734,6 @@ export function buildDemoDiagnosisReport(
       'Chú ý giai đoạn ngày 4–6 khi bắt đầu hạ sốt là lúc dễ xảy ra biến chứng nặng nhất, không được chủ quan.',
     ],
     medicalDisclaimer:
-      'Lưu ý: Kết quả gợi ý (chế độ Demo). Bác sĩ cần đánh giá lâm sàng trực tiếp, xem kết quả Hct/Tiểu cầu và tuân thủ Quyết định 2760/QĐ-BYT của Bộ Y tế.',
+      'Tài liệu tham khảo hỗ trợ quyết định lâm sàng (dữ liệu mẫu). Bác sĩ cần đánh giá lâm sàng trực tiếp, xem kết quả Hct/Tiểu cầu và tuân thủ Quyết định 2760/QĐ-BYT của Bộ Y tế.',
   };
 }

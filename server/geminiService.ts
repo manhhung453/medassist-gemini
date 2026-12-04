@@ -15,8 +15,15 @@ const SUGGEST_SYMPTOMS_SCHEMA: Schema = {
     },
     initialOrientation: {
       type: Type.ARRAY,
-      items: { type: Type.STRING },
-      description: '3 đến 5 hướng chẩn đoán sơ bộ cần nghĩ tới dựa trên triệu chứng chính và dịch tễ Việt Nam.',
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          name: { type: Type.STRING, description: 'Tên bệnh lý sơ bộ cần nghĩ tới.' },
+          icd10: { type: Type.STRING, description: 'Mã bệnh ICD-10 tương ứng (VD: A97, J18.9, I21.9).' },
+        },
+        required: ['name', 'icd10'],
+      },
+      description: '3 đến 4 hướng chẩn đoán sơ bộ kèm mã ICD-10 dựa trên triệu chứng chính và dịch tễ Việt Nam.',
     },
     redFlags: {
       type: Type.ARRAY,
@@ -108,7 +115,8 @@ const DIAGNOSIS_PROTOCOL_SCHEMA: Schema = {
       type: Type.OBJECT,
       properties: {
         name: { type: Type.STRING, description: 'Tên chẩn đoán xác định/sơ bộ chính.' },
-        icd10: { type: Type.STRING, description: 'Mã ICD-10 tham khảo.' },
+        icd10: { type: Type.STRING, description: 'Mã bệnh chính chuẩn ICD-10 (VD: A97.0, I63.9, J18.9).' },
+        icd10Description: { type: Type.STRING, description: 'Tên danh mục bệnh theo bảng phân loại ICD-10 Bộ Y tế.' },
         confidence: {
           type: Type.STRING,
           enum: ['Cao', 'Trung bình', 'Cần xác định thêm'],
@@ -116,7 +124,20 @@ const DIAGNOSIS_PROTOCOL_SCHEMA: Schema = {
         severityOrStage: { type: Type.STRING, description: 'Phân độ nặng/giai đoạn bệnh theo thang điểm hoặc phân loại Bộ Y tế.' },
         reasoning: { type: Type.STRING, description: 'Lập luận chẩn đoán kết nối triệu chứng, sinh hiệu và khám thực thể.' },
       },
-      required: ['name', 'icd10', 'confidence', 'severityOrStage', 'reasoning'],
+      required: ['name', 'icd10', 'icd10Description', 'confidence', 'severityOrStage', 'reasoning'],
+    },
+    secondaryDiagnoses: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          name: { type: Type.STRING, description: 'Tên bệnh kèm theo, bệnh nền hoặc biến chứng.' },
+          icd10: { type: Type.STRING, description: 'Mã ICD-10 của bệnh kèm theo/biến chứng.' },
+          note: { type: Type.STRING, description: 'Ghi chú ngắn mối liên quan hoặc lưu ý điều trị.' },
+        },
+        required: ['name', 'icd10', 'note'],
+      },
+      description: 'Danh sách bệnh kèm theo, bệnh nền hoặc biến chứng kèm mã ICD-10 (trả về mảng rỗng nếu không có).',
     },
     differentialDiagnoses: {
       type: Type.ARRAY,
@@ -218,6 +239,7 @@ const DIAGNOSIS_PROTOCOL_SCHEMA: Schema = {
     'triageLevel',
     'triageReason',
     'primaryDiagnosis',
+    'secondaryDiagnoses',
     'differentialDiagnoses',
     'recommendedWorkup',
     'initialManagement',
@@ -350,9 +372,9 @@ export async function generateSymptomSuggestionsWithGemini(params: {
 }): Promise<SuggestSymptomsResponse> {
   const ai = new GoogleGenAI({ apiKey: params.apiKey });
 
-  const systemInstruction = `Bạn là Trợ lý AI Lâm sàng cho bác sĩ Việt Nam.
+  const systemInstruction = `Bạn là Hệ thống Hỗ trợ Quyết định Lâm sàng (CDSS) cho bác sĩ Việt Nam.
 Phân tích triệu chứng chính và trả về JSON ngắn gọn, súc tích (mỗi mục 1 câu ngắn):
-- 3–4 hướng chẩn đoán sơ bộ (ưu tiên bệnh thường gặp & cấp cứu tại VN).
+- 3–4 hướng chẩn đoán sơ bộ kèm mã bệnh ICD-10 (ưu tiên bệnh thường gặp & cấp cứu tại VN).
 - 3–4 dấu hiệu CỜ ĐỎ cần loại trừ ngay.
 - 2–3 nhóm triệu chứng kèm theo (mỗi nhóm 3–4 triệu chứng) để bác sĩ tick chọn.
 - 4–5 mục khám thực thể trọng tâm.
@@ -387,15 +409,16 @@ export async function generateDiagnosisAndProtocolWithGemini(params: {
   const ai = new GoogleGenAI({ apiKey: params.apiKey });
   const { input } = params;
 
-  const systemInstruction = `Bạn là Chuyên gia Hỗ trợ Quyết định Lâm sàng cho bác sĩ Việt Nam.
-Tổng hợp dữ liệu ca bệnh và trả về JSON súc tích, thực chiến, chuẩn y khoa:
+  const systemInstruction = `Bạn là Hệ thống Hỗ trợ Quyết định Lâm sàng (CDSS) cho bác sĩ Việt Nam.
+Tổng hợp dữ liệu ca bệnh và trả về JSON súc tích, thực chiến, chuẩn bệnh án Bộ Y tế:
 1. Tóm tắt bệnh án gọn (2–3 câu).
 2. Phân tầng cấp cứu (Triage) chính xác.
-3. Chẩn đoán chính + ICD-10 + phân độ nặng + lập luận ngắn gọn.
-4. 2–3 chẩn đoán phân biệt & cách loại trừ.
-5. Cận lâm sàng cần làm ngay.
-6. Xử trí ban đầu theo thứ tự ưu tiên.
-7. PHÁC ĐỒ ĐIỀU TRỊ THEO BỘ Y TẾ VIỆT NAM:
+3. Chẩn đoán bệnh chính chuẩn ICD-10 (kèm mã ICD-10 và tên bệnh theo ICD-10) + phân độ nặng + lập luận ngắn gọn.
+4. Bệnh kèm theo / bệnh nền / biến chứng kèm mã ICD-10 (nếu có trong tiền sử hoặc diễn biến).
+5. 2–3 chẩn đoán phân biệt kèm mã ICD-10 & cách loại trừ.
+6. Cận lâm sàng cần làm ngay.
+7. Xử trí ban đầu theo thứ tự ưu tiên.
+8. PHÁC ĐỒ ĐIỀU TRỊ THEO BỘ Y TẾ VIỆT NAM:
    - Nêu đúng tên Hướng dẫn Bộ Y tế VN (chỉ ghi số QĐ nếu chắc chắn).
    - Nguyên tắc điều trị, thuốc cụ thể (tính liều theo cân nặng/tuổi/thai kỳ/dị ứng nếu có), chăm sóc, theo dõi & tiêu chuẩn nhập viện.`;
 

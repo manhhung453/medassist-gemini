@@ -44,20 +44,20 @@ function formatGeminiError(error: unknown): string {
   if (error instanceof Error) {
     const msg = error.message;
     if (msg.includes('API_KEY_INVALID') || msg.includes('401') || msg.includes('API key not valid')) {
-      return 'Gemini API Key không hợp lệ. Vui lòng kiểm tra lại khóa API trong phần Cấu hình.';
+      return 'Khóa kết nối (API Key) không hợp lệ. Vui lòng kiểm tra lại trong phần Thiết lập.';
     }
     if (msg.includes('429') || msg.includes('RESOURCE_EXHAUSTED')) {
-      return 'Gemini API đã vượt hạn mức (Quota/Rate limit). Vui lòng thử lại sau ít phút hoặc đổi model.';
+      return 'Hệ thống đã vượt hạn mức truy vấn (Quota). Vui lòng thử lại sau ít phút hoặc đổi cấu hình xử lý.';
     }
     if (msg.includes('503') || msg.includes('UNAVAILABLE') || msg.includes('high demand')) {
-      return 'Máy chủ Gemini (model đang chọn) hiện đang quá tải tạm thời (lỗi 503 từ Google). Hệ thống đã thử kết nối lại nhưng chưa thành công — bạn hãy bấm thử lại sau vài giây hoặc chuyển sang model "Gemini 3.8 Flash" trong phần Cấu hình ở góc phải.';
+      return 'Máy chủ phân tích hiện đang quá tải tạm thời (503). Vui lòng bấm thử lại sau vài giây hoặc chuyển sang cấu hình "Tiêu chuẩn tốc độ cao (3.8 Flash)" trong Thiết lập.';
     }
     if (msg.includes('404') || msg.includes('not found')) {
-      return 'Model Gemini đã chọn không khả dụng với API key này. Hãy thử chuyển sang model khác (vd: gemini-3.8-flash hoặc gemini-flash-latest) trong Cấu hình.';
+      return 'Cấu hình mô hình đã chọn không khả dụng với khóa hiện tại. Hãy chọn mô hình khác trong phần Thiết lập.';
     }
-    return `Lỗi kết nối Gemini AI: ${msg}`;
+    return `Lỗi kết nối hệ thống phân tích: ${msg}`;
   }
-  return 'Đã xảy ra lỗi không xác định khi gọi Gemini AI.';
+  return 'Đã xảy ra lỗi không xác định khi xử lý yêu cầu.';
 }
 
 function getRequiredAccessCode(): string {

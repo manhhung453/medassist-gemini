@@ -1,4 +1,4 @@
-import { ArrowRight, Loader2, Sparkles, UserRound } from 'lucide-react';
+import { ArrowRight, ClipboardPlus, Loader2, UserRound } from 'lucide-react';
 import type { Gender, PatientContext } from '../types.ts';
 
 interface Step1IntakeProps {
@@ -21,7 +21,7 @@ const QUICK_TEMPLATES = [
   },
   {
     label: 'Ho khạc đờm, sốt',
-    complaint: 'Ho khạc đờm vàng đục 4 ngày, sốt rét run, tức ngực khi ho, hơi khó thở',
+    complaint: 'Ho khạc đờm vàng đục 4 ngày, sốt rét run, tức ngực khi ho, khó thở nhẹ',
     age: '56 tuổi',
     gender: 'Nam' as Gender,
     weightKg: '62',
@@ -36,12 +36,12 @@ const QUICK_TEMPLATES = [
     duration: '40 phút',
   },
   {
-    label: 'Đau bụng hố chậu phải',
-    complaint: 'Đau bụng âm ỉ quanh rốn rồi khu trú xuống hố chậu phải 12 giờ nay, buồn nôn, sốt nhẹ',
-    age: '24 tuổi',
-    gender: 'Nữ' as Gender,
-    weightKg: '52',
-    duration: '12 giờ',
+    label: 'Méo miệng, yếu nửa người',
+    complaint: 'Khởi phát đột ngột méo miệng, nói khó và yếu nửa người phải cách 2 giờ',
+    age: '65 tuổi',
+    gender: 'Nam' as Gender,
+    weightKg: '60',
+    duration: '2 giờ',
   },
 ];
 
@@ -64,24 +64,24 @@ export function Step1Intake({
   };
 
   return (
-    <form onSubmit={handleFormSubmit} className="space-y-6">
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Cột trái: Thông tin bệnh nhân */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-5">
+    <form onSubmit={handleFormSubmit} className="space-y-5 pb-20 sm:pb-0">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        {/* Cột trái: Hành chính & Cơ địa */}
+        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5 lg:col-span-5">
           <div className="mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">
-            <UserRound className="h-4 w-4 text-sky-600" />
-            <h2 className="text-sm font-bold text-slate-900">Thông tin Bệnh nhân & Cơ địa</h2>
+            <UserRound className="h-4 w-4 text-sky-700" />
+            <h2 className="text-sm font-bold text-slate-900">Hành chính &amp; Cơ địa bệnh nhân</h2>
           </div>
 
-          <div className="grid grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700">Tuổi</label>
               <input
                 type="text"
                 value={patient.age}
                 onChange={(e) => updateField('age', e.target.value)}
-                placeholder="VD: 35 tuổi, 18 tháng..."
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none"
+                placeholder="VD: 35 tuổi"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-sky-600 focus:ring-2 focus:ring-sky-600/20 focus:outline-none"
               />
             </div>
 
@@ -97,7 +97,7 @@ export function Step1Intake({
                     pregnant: gender === 'Nữ' ? patient.pregnant : false,
                   });
                 }}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-sky-600 focus:ring-2 focus:ring-sky-600/20 focus:outline-none"
               >
                 <option value="Nam">Nam</option>
                 <option value="Nữ">Nữ</option>
@@ -117,7 +117,7 @@ export function Step1Intake({
                 value={patient.weightKg}
                 onChange={(e) => updateField('weightKg', e.target.value)}
                 placeholder="VD: 60"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-sky-600 focus:ring-2 focus:ring-sky-600/20 focus:outline-none"
               />
             </div>
 
@@ -129,14 +129,14 @@ export function Step1Intake({
                 type="text"
                 value={patient.duration}
                 onChange={(e) => updateField('duration', e.target.value)}
-                placeholder="VD: Ngày thứ 3, 2 giờ..."
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none"
+                placeholder="VD: Ngày thứ 3"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-sky-600 focus:ring-2 focus:ring-sky-600/20 focus:outline-none"
               />
             </div>
           </div>
 
           {patient.gender === 'Nữ' && (
-            <label className="mt-3.5 flex cursor-pointer items-center gap-2 rounded-lg border border-pink-200 bg-pink-50/60 px-3 py-2">
+            <label className="mt-3 flex cursor-pointer items-center gap-2.5 rounded-xl border border-pink-200 bg-pink-50/70 px-3 py-2.5">
               <input
                 type="checkbox"
                 checked={patient.pregnant}
@@ -152,43 +152,43 @@ export function Step1Intake({
           <div className="mt-3.5 space-y-3">
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Tiền sử bệnh nền (nếu có)
+                Tiền sử bệnh nền
               </label>
               <input
                 type="text"
                 value={patient.medicalHistory}
                 onChange={(e) => updateField('medicalHistory', e.target.value)}
                 placeholder="VD: Tăng huyết áp, ĐTĐ type 2, COPD, suy thận..."
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-sky-600 focus:ring-2 focus:ring-sky-600/20 focus:outline-none"
               />
             </div>
 
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Tiền sử dị ứng thuốc
+                Tiền sử dị ứng thuốc / thức ăn
               </label>
               <input
                 type="text"
                 value={patient.allergies}
                 onChange={(e) => updateField('allergies', e.target.value)}
-                placeholder="VD: Dị ứng Penicillin, Aspirin... (để trống nếu chưa rõ)"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none"
+                placeholder="VD: Penicillin, Aspirin... (để trống nếu chưa ghi nhận)"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-sky-600 focus:ring-2 focus:ring-sky-600/20 focus:outline-none"
               />
             </div>
           </div>
         </section>
 
         {/* Cột phải: Triệu chứng chính */}
-        <section className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-7">
+        <section className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5 lg:col-span-7">
           <div>
             <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-sky-600" />
+                <ClipboardPlus className="h-4 w-4 text-sky-700" />
                 <h2 className="text-sm font-bold text-slate-900">
                   Triệu chứng chính (Lý do vào viện)
                 </h2>
               </div>
-              <span className="text-[11px] font-medium text-rose-600">* Bắt buộc</span>
+              <span className="text-[11px] font-semibold text-rose-600">* Bắt buộc</span>
             </div>
 
             <textarea
@@ -196,13 +196,13 @@ export function Step1Intake({
               required
               value={chiefComplaint}
               onChange={(e) => onChangeChiefComplaint(e.target.value)}
-              placeholder="Nhập lý do vào viện hoặc triệu chứng nổi bật nhất của bệnh nhân (VD: Sốt cao liên tục 3 ngày, đau đầu, nhức hốc mắt...)"
-              className="w-full rounded-xl border border-slate-300 p-3.5 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none"
+              placeholder="Mô tả triệu chứng nổi bật nhất khiến bệnh nhân đến khám hoặc nhập viện..."
+              className="w-full rounded-xl border border-slate-300 p-3.5 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:ring-2 focus:ring-sky-600/20 focus:outline-none"
             />
 
             <div className="mt-4">
               <p className="mb-2 text-xs font-semibold text-slate-500">
-                Mẫu ca bệnh thường gặp (bấm để điền nhanh):
+                Ca lâm sàng mẫu (chọn nhanh để điền):
               </p>
               <div className="flex flex-wrap gap-2">
                 {QUICK_TEMPLATES.map((tpl) => (
@@ -219,7 +219,7 @@ export function Step1Intake({
                         duration: tpl.duration,
                       });
                     }}
-                    className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700"
+                    className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-800"
                   >
                     + {tpl.label}
                   </button>
@@ -228,30 +228,51 @@ export function Step1Intake({
             </div>
           </div>
 
-          <div className="mt-6 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-6 hidden items-center justify-between gap-4 border-t border-slate-100 pt-4 sm:flex">
             <p className="text-xs text-slate-500">
-              AI Gemini sẽ phân tích triệu chứng chính để gợi ý các triệu chứng kèm theo, cờ đỏ và
-              mục khám thực thể cần kiểm tra.
+              Hệ thống sẽ đề xuất danh sách triệu chứng kèm theo, dấu hiệu cờ đỏ và các hạng mục
+              khám thực thể trọng tâm.
             </p>
             <button
               type="submit"
               disabled={!chiefComplaint.trim() || isLoading}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-sky-800 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isLoading ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Đang phân tích...
+                  Đang tổng hợp gợi ý...
                 </>
               ) : (
                 <>
-                  Gợi ý triệu chứng kèm theo
+                  Tiếp tục sàng lọc triệu chứng
                   <ArrowRight className="h-4 w-4" />
                 </>
               )}
             </button>
           </div>
         </section>
+      </div>
+
+      {/* Thanh hành động cố định dưới màn hình trên điện thoại */}
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 p-3 backdrop-blur-md sm:hidden">
+        <button
+          type="submit"
+          disabled={!chiefComplaint.trim() || isLoading}
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-700 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-sky-800 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {isLoading ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Đang tổng hợp gợi ý...
+            </>
+          ) : (
+            <>
+              Tiếp tục sàng lọc triệu chứng
+              <ArrowRight className="h-4 w-4" />
+            </>
+          )}
+        </button>
       </div>
     </form>
   );

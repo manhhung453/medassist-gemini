@@ -10,6 +10,11 @@ export interface PatientContext {
   allergies: string;
 }
 
+export interface InitialOrientationItem {
+  name: string;
+  icd10: string;
+}
+
 export interface RedFlagItem {
   id: string;
   label: string;
@@ -39,7 +44,7 @@ export interface SuggestSymptomsResponse {
   mode: 'gemini' | 'demo';
   modelUsed: string;
   chiefComplaintSummary: string;
-  initialOrientation: string[];
+  initialOrientation: InitialOrientationItem[];
   redFlags: RedFlagItem[];
   symptomGroups: SymptomGroup[];
   suggestedExamItems: SuggestedExamItem[];
@@ -65,6 +70,12 @@ export interface ClinicalAssessmentInput {
   selectedExamFindings: string[];
   examNotes: string;
   existingLabs: string;
+}
+
+export interface SecondaryDiagnosisItem {
+  name: string;
+  icd10: string;
+  note: string;
 }
 
 export interface DifferentialDiagnosisItem {
@@ -103,10 +114,12 @@ export interface DiagnosisProtocolResponse {
   primaryDiagnosis: {
     name: string;
     icd10: string;
+    icd10Description: string;
     confidence: 'Cao' | 'Trung bình' | 'Cần xác định thêm';
     severityOrStage: string;
     reasoning: string;
   };
+  secondaryDiagnoses: SecondaryDiagnosisItem[];
   differentialDiagnoses: DifferentialDiagnosisItem[];
   recommendedWorkup: WorkupCategory[];
   initialManagement: InitialManagementStep[];
